@@ -29,6 +29,13 @@ func TestWallet_New(t *testing.T) {
 	}
 }
 
+func TestWallet_New_InitializesTransactions(t *testing.T) {
+	Wallets = map[string]*Wallet{}
+	w := New()
+	require.NotNil(t, w.Transactions, "Transactions map should be initialized")
+	Wallets = map[string]*Wallet{}
+}
+
 func TestWallet_Deposit(t *testing.T) {
 	for name, test := range map[string]struct {
 		amount      float64
@@ -118,7 +125,7 @@ func TestWallet_InitiatePayment(t *testing.T) {
 				Balance: 50,
 			},
 		},
-		"fails to pay because due to inssuficient funds": {
+		"fails to pay due to insufficient funds": {
 			sourceWalletId: "sourceId",
 			targetWalletId: "targetId",
 			initialAmount:  40,
@@ -145,8 +152,9 @@ func TestWallet_InitiatePayment(t *testing.T) {
 			}
 
 			sourceWallet := &Wallet{
-				Id:      test.sourceWalletId,
-				Balance: test.initialAmount,
+				Id:           test.sourceWalletId,
+				Balance:      test.initialAmount,
+				Transactions: map[string]*Transaction{},
 			}
 
 			got, err := sourceWallet.InitiatePayment(test.targetWalletId, test.amountToPay)

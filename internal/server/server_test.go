@@ -279,7 +279,7 @@ func TestServer_HandlePayment(t *testing.T) {
 			body:           func() (b []byte) { b, _ = json.Marshal(input); return }(),
 			wantPaymentErr: true,
 		},
-		"inssufficient funds": {
+		"insufficient funds": {
 			wantCode: 403,
 			body:     func() (b []byte) { b, _ = json.Marshal(inputInsufficient); return }(),
 		},
@@ -288,16 +288,18 @@ func TestServer_HandlePayment(t *testing.T) {
 			user.Users["user1"] = &user.User{
 				Id: "user1",
 				Wallets: map[string]*wallet.Wallet{
-					"wallet1": {Id: "wallet1", Balance: 100},
+					"wallet1": {Id: "wallet1", Balance: 100, Transactions: map[string]*wallet.Transaction{}},
 				},
 			}
 			wallet.Wallets["wallet1"] = &wallet.Wallet{
-				Id:      "wallet1",
-				Balance: 100,
+				Id:           "wallet1",
+				Balance:      100,
+				Transactions: map[string]*wallet.Transaction{},
 			}
 			wallet.Wallets["wallet2"] = &wallet.Wallet{
-				Id:      "wallet2",
-				Balance: 0,
+				Id:           "wallet2",
+				Balance:      0,
+				Transactions: map[string]*wallet.Transaction{},
 			}
 			vars := map[string]string{
 				"user":   "user1",
