@@ -56,14 +56,17 @@ var Wallets = map[string]*Wallet{}
 
 func New() *Wallet {
 	wallet := &Wallet{
-		Id:      manager.GenerateId(walletIdSize),
-		Balance: 0,
+		Id:           manager.GenerateId(walletIdSize),
+		Balance:      0,
+		Transactions: map[string]*Transaction{},
 	}
 	Wallets[wallet.Id] = wallet
 	return wallet
 }
 
 func (w *Wallet) Deposit(amount float64) Balance {
+	w.Lock()
+	defer w.Unlock()
 	w.Balance += amount
 	return Balance{
 		w.Balance,
@@ -71,8 +74,10 @@ func (w *Wallet) Deposit(amount float64) Balance {
 }
 
 func (w *Wallet) Withdraw(amount float64) (Balance, error) {
+	w.Lock()
+	defer w.Unlock()
 	if amount > w.Balance {
-		return Balance{}, errors.New("inssuficient funds in wallet")
+		return Balance{}, errors.New("insufficient funds in wallet")
 	}
 	w.Balance = w.Balance - amount
 	return Balance{
@@ -81,6 +86,8 @@ func (w *Wallet) Withdraw(amount float64) (Balance, error) {
 }
 
 func (w *Wallet) CheckBalance() Balance {
+	w.Lock()
+	defer w.Unlock()
 	return Balance{w.Balance}
 }
 
